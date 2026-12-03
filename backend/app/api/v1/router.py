@@ -6,6 +6,7 @@ from app.modules.audit.router import router as audit_router
 from app.modules.authentication.router import router as auth_router
 from app.modules.bookings.quotations_router import quotations_router
 from app.modules.bookings.router import bookings_router
+from app.modules.crm.inquiries import crm_inquiry_router, public_inquiry_router
 from app.modules.crm.router import corporate_router, crm_router
 from app.modules.customers.router import router as customers_router
 from app.modules.dispatch.router import router as dispatch_router
@@ -46,6 +47,8 @@ api_v1_router.include_router(expense_router)
 api_v1_router.include_router(maintenance_router)
 api_v1_router.include_router(corporate_router)
 api_v1_router.include_router(crm_router)
+api_v1_router.include_router(public_inquiry_router)
+api_v1_router.include_router(crm_inquiry_router)
 api_v1_router.include_router(reviews_router)
 api_v1_router.include_router(reports_router)
 api_v1_router.include_router(dispatch_rec_router)

@@ -51,6 +51,8 @@ class _ReviewSubmissionPageState extends State<ReviewSubmissionPage> {
       });
     } on ApiError catch (e) {
       setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = 'Unable to submit review right now.');
     }
   }
 
@@ -96,7 +98,7 @@ class _ReviewSubmissionPageState extends State<ReviewSubmissionPage> {
                   [Component.text(_comment)],
                 ),
               ]),
-              button(classes: 'vf-btn vf-btn--primary', onClick: _submit, [
+              button(classes: 'vf-btn vf-btn--primary', type: ButtonType.button, onClick: _submit, [
                 Component.text('Submit Review'),
               ]),
             ]),

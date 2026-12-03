@@ -1,6 +1,7 @@
+# Private local runbook (never push to GitHub)
+LOCAL_RUN_GUIDE.md
+
 # Secrets, environment files, keys, and local credentials (never commit)
-.env
-.env.*
 !.env.example
 *.pem
 *.key
@@ -30,7 +31,6 @@ service-account*.json
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/
 *.iml
 *.ipr
 *.iws
@@ -62,3 +62,5 @@ htmlcov/
 *.g.dart
 *.freezed.dart
 coverage/
+config.bat
+node_modules

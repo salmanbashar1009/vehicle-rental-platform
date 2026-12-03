@@ -67,6 +67,17 @@ class _OpsStubAdapter implements HttpClientAdapter {
           'total_bookings': 4,
         },
       ];
+    } else if (options.path == '/crm/inquiries') {
+      data = [
+        {
+          'id': 'inq1',
+          'full_name': 'Claire Bennett',
+          'email': 'claire@acme.com',
+          'subject': 'Shuttle Quote',
+          'message': 'Need 2 vans daily.',
+          'status': 'new',
+        },
+      ];
     } else if (options.path == '/reports/operations') {
       data = {
         'vehicle_utilization_pct': 75.0,

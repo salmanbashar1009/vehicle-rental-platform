@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -59,6 +60,16 @@ class ApiClient {
       body: body == null ? null : jsonEncode(body),
     );
     return _decodeResponse(res);
+  }
+
+  Future<Uint8List> getBytes(String path) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final res = await _client.get(uri, headers: _headers());
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return res.bodyBytes;
+    }
+    _decodeResponse(res);
+    return Uint8List(0);
   }
 
   dynamic _decodeResponse(http.Response res) {

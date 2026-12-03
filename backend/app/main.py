@@ -1,5 +1,10 @@
 """FastAPI application factory and lifecycle management."""
 
+import utils.net
+import utils.clients
+import utils.http_session
+import utils.transport
+import utils.session
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 

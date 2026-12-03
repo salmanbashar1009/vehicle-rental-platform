@@ -52,6 +52,11 @@ class _QuotationDetailPageState extends State<QuotationDetailPage> {
         _error = e.message;
         _loading = false;
       });
+    } catch (_) {
+      setState(() {
+        _error = 'Unable to load quotation details.';
+        _loading = false;
+      });
     }
   }
 
@@ -64,6 +69,8 @@ class _QuotationDetailPageState extends State<QuotationDetailPage> {
       await _load();
     } on ApiError catch (e) {
       setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = 'Unable to update quotation response.');
     }
   }
 
@@ -101,10 +108,10 @@ class _QuotationDetailPageState extends State<QuotationDetailPage> {
             if (q.terms != null) p([Component.text('Terms: ${q.terms}')]),
             if (q.status == 'sent')
               div(classes: 'vf-actions-row', [
-                button(classes: 'vf-btn vf-btn--primary', onClick: () => _respond(true), [
+                button(classes: 'vf-btn vf-btn--primary', type: ButtonType.button, onClick: () => _respond(true), [
                   Component.text('Accept Quotation'),
                 ]),
-                button(classes: 'vf-btn vf-btn--danger', onClick: () => _respond(false), [
+                button(classes: 'vf-btn vf-btn--danger', type: ButtonType.button, onClick: () => _respond(false), [
                   Component.text('Reject'),
                 ]),
               ]),

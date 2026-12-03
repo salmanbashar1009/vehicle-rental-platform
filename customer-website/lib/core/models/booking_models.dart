@@ -1,3 +1,5 @@
+import 'finance_models.dart';
+
 /// Booking stop DTO matching FastAPI schema.
 class BookingStopDto {
   const BookingStopDto({required this.stopType, required this.address});
@@ -47,6 +49,7 @@ class BookingDto {
     required this.luggageCount,
     required this.stops,
     required this.timeline,
+    this.quotations = const [],
     this.specialInstructions,
     this.guestClaimToken,
   });
@@ -60,6 +63,7 @@ class BookingDto {
   final int luggageCount;
   final List<BookingStopDto> stops;
   final List<BookingTimelineDto> timeline;
+  final List<QuotationDetailDto> quotations;
   final String? specialInstructions;
   final String? guestClaimToken;
 
@@ -69,13 +73,16 @@ class BookingDto {
     status: json['status'] as String,
     pickupAt: DateTime.parse(json['pickup_at'] as String),
     expectedEndAt: DateTime.parse(json['expected_end_at'] as String),
-    passengerCount: json['passenger_count'] as int,
-    luggageCount: json['luggage_count'] as int,
+    passengerCount: (json['passenger_count'] as num?)?.toInt() ?? 1,
+    luggageCount: (json['luggage_count'] as num?)?.toInt() ?? 0,
     stops: ((json['stops'] as List<dynamic>?) ?? const [])
         .map((e) => BookingStopDto.fromJson(e as Map<String, dynamic>))
         .toList(),
     timeline: ((json['status_history'] as List<dynamic>?) ?? const [])
         .map((e) => BookingTimelineDto.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    quotations: ((json['quotations'] as List<dynamic>?) ?? const [])
+        .map((e) => QuotationDetailDto.fromJson(e as Map<String, dynamic>))
         .toList(),
     specialInstructions: json['special_instructions'] as String?,
     guestClaimToken: json['guest_claim_token'] as String?,

@@ -63,6 +63,11 @@ class _ActiveTripTrackingPageState extends State<ActiveTripTrackingPage> {
         _error = e.message;
         _loading = false;
       });
+    } catch (_) {
+      setState(() {
+        _error = 'Unable to refresh live telemetry right now.';
+        _loading = false;
+      });
     }
   }
 

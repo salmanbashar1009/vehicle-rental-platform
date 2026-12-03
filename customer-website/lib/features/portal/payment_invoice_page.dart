@@ -8,8 +8,9 @@ import '../../core/config/app_config.dart';
 import '../../core/http/api_client.dart';
 import '../../core/http/api_error.dart';
 import '../../core/models/finance_models.dart';
+import '../../core/web/browser_nav.dart';
 
-/// Customer Payment & Invoice portal showing balance breakdown, payment trigger, and PDF links.
+/// Customer Payment & Invoice portal showing balance breakdown, payment trigger, and PDF download.
 @client
 class PaymentAndInvoicePage extends StatefulComponent {
   const PaymentAndInvoicePage({required this.bookingId, super.key});
@@ -52,10 +53,16 @@ class _PaymentAndInvoicePageState extends State<PaymentAndInvoicePage> {
         _summary = CustomerFinanceSummaryDto.fromJson(sum);
         _invoices = invs.map((e) => CustomerInvoiceDto.fromJson(e as Map<String, dynamic>)).toList();
         _loading = false;
+        _error = null;
       });
     } on ApiError catch (e) {
       setState(() {
         _error = e.message;
+        _loading = false;
+      });
+    } catch (_) {
+      setState(() {
+        _error = 'Unable to load payment statement.';
         _loading = false;
       });
     }
@@ -79,6 +86,19 @@ class _PaymentAndInvoicePageState extends State<PaymentAndInvoicePage> {
       await _load();
     } on ApiError catch (e) {
       setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = 'Unable to submit payment right now.');
+    }
+  }
+
+  Future<void> _downloadInvoicePdf(CustomerInvoiceDto inv) async {
+    try {
+      final bytes = await CustomerAuthStore.instance.api.getBytes('/finance/invoices/${inv.id}/pdf');
+      downloadBytesFile('${inv.invoiceNumber}.pdf', bytes, 'application/pdf');
+    } on ApiError catch (e) {
+      setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = 'Unable to download invoice PDF.');
     }
   }
 
@@ -105,7 +125,7 @@ class _PaymentAndInvoicePageState extends State<PaymentAndInvoicePage> {
               Component.text('Outstanding Balance: ${formatMinorAmount(s.outstandingMinor, s.currency)}'),
             ]),
             if (s.outstandingMinor > 0)
-              button(classes: 'vf-btn vf-btn--primary', onClick: _payOutstanding, [
+              button(classes: 'vf-btn vf-btn--primary', type: ButtonType.button, onClick: _payOutstanding, [
                 Component.text('Submit Online Payment'),
               ]),
             h3([Component.text('Issued Invoices')]),
@@ -118,9 +138,10 @@ class _PaymentAndInvoicePageState extends State<PaymentAndInvoicePage> {
                     Component.text(
                       '${inv.invoiceNumber} — ${formatMinorAmount(inv.totalMinor, inv.currency)} (${inv.status}) ',
                     ),
-                    a(
-                      href: '${AppConfig.apiBaseUrl}/finance/invoices/${inv.id}/pdf',
-                      target: Target.blank,
+                    button(
+                      classes: 'vf-btn vf-btn--outline',
+                      type: ButtonType.button,
+                      onClick: () => _downloadInvoicePdf(inv),
                       [Component.text('Download PDF')],
                     ),
                   ]),

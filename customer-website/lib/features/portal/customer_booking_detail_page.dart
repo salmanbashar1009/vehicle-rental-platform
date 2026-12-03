@@ -7,8 +7,9 @@ import '../../core/auth/auth_session.dart';
 import '../../core/config/app_config.dart';
 import '../../core/http/api_error.dart';
 import '../../core/models/booking_models.dart';
+import '../../core/models/finance_models.dart';
 
-/// Customer Booking Detail page with timeline and cancellation request.
+/// Customer Booking Detail page with timeline, linked quotations, and cancellation.
 @client
 class CustomerBookingDetailPage extends StatefulComponent {
   const CustomerBookingDetailPage({required this.bookingId, super.key});
@@ -26,7 +27,11 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (kIsWeb) {
+      _load();
+    } else {
+      _loading = false;
+    }
   }
 
   Future<void> _load() async {
@@ -40,10 +45,16 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
       setState(() {
         _booking = BookingDto.fromJson(json);
         _loading = false;
+        _error = null;
       });
     } on ApiError catch (e) {
       setState(() {
         _error = e.message;
+        _loading = false;
+      });
+    } catch (_) {
+      setState(() {
+        _error = 'Unable to load booking details.';
         _loading = false;
       });
     }
@@ -58,6 +69,8 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
       await _load();
     } on ApiError catch (e) {
       setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = 'Unable to cancel booking right now.');
     }
   }
 
@@ -81,6 +94,18 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
               for (final s in _booking!.stops)
                 li([Component.text('${s.stopType.toUpperCase()}: ${s.address}')]),
             ]),
+            if (_booking!.quotations.isNotEmpty) ...[
+              h3([Component.text('Quotations')]),
+              ul([
+                for (final q in _booking!.quotations)
+                  li([
+                    Component.text(
+                      'v${q.version} (${q.status.toUpperCase()}) · ${formatMinorAmount(q.totalMinor, q.currency)} ',
+                    ),
+                    Link(to: '/dashboard/quotations/${q.id}', children: [Component.text('Review Quote')]),
+                  ]),
+              ]),
+            ],
             h3([Component.text('Status Timeline')]),
             ul([
               for (final t in _booking!.timeline)
@@ -99,7 +124,7 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
                   children: [Component.text('Leave a Review')],
                 ),
               ]),
-            if (!['cancelled', 'completed', 'closed', 'rejected'].contains(_booking!.status)) ...[
+            if (!['cancelled', 'completed', 'closed', 'rejected'].contains(_booking!.status))
               div(classes: 'vf-actions-row', [
                 Link(
                   to: '/dashboard/track/${_booking!.id}',
@@ -111,11 +136,10 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
                   classes: 'vf-btn vf-btn--secondary',
                   children: [Component.text('Payments & Invoices')],
                 ),
-                button(classes: 'vf-btn vf-btn--danger', onClick: _cancel, [
+                button(classes: 'vf-btn vf-btn--danger', type: ButtonType.button, onClick: _cancel, [
                   Component.text('Cancel Booking'),
                 ]),
               ]),
-            ],
           ]),
       ]),
     ]);

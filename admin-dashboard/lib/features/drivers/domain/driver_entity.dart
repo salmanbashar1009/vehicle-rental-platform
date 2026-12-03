@@ -30,4 +30,18 @@ class DriverEntity extends Equatable {
 /// Abstract repository for driver management.
 abstract interface class DriverRepository {
   Future<Result<List<DriverEntity>>> listDrivers();
+
+  Future<Result<DriverEntity>> createDriver({
+    required String fullName,
+    String? email,
+    required String phone,
+    required String password,
+    required String licenceNumber,
+    required String licenceExpiryIso,
+  });
+
+  Future<Result<DriverEntity>> updateAvailability({
+    required String driverId,
+    required String availabilityStatus,
+  });
 }

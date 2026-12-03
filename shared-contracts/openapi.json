@@ -975,6 +975,114 @@
         "title": "BookingTrackingResponse",
         "type": "object"
       },
+      "ContactInquiryCreateRequest": {
+        "additionalProperties": false,
+        "description": "Public contact / support inquiry submission payload.",
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Full Name",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 3000,
+            "minLength": 10,
+            "title": "Message",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "minLength": 6,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "subject": {
+            "default": "General Inquiry",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "email",
+          "message"
+        ],
+        "title": "ContactInquiryCreateRequest",
+        "type": "object"
+      },
+      "ContactInquiryResponse": {
+        "description": "Serialized public contact inquiry.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "email",
+          "phone",
+          "subject",
+          "message",
+          "status",
+          "created_at"
+        ],
+        "title": "ContactInquiryResponse",
+        "type": "object"
+      },
       "CorporateAccountCreateRequest": {
         "additionalProperties": false,
         "description": "Create B2B corporate account with credit limit and negotiated basis-point discount.",
@@ -2747,6 +2855,22 @@
           "created_at"
         ],
         "title": "IncidentResponse",
+        "type": "object"
+      },
+      "InquiryStatusUpdateRequest": {
+        "additionalProperties": false,
+        "description": "Update inquiry triage status.",
+        "properties": {
+          "status": {
+            "pattern": "^(new|in_progress|resolved)$",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "InquiryStatusUpdateRequest",
         "type": "object"
       },
       "InvoiceCreateRequest": {
@@ -6868,6 +6992,96 @@
         ]
       }
     },
+    "/api/v1/crm/inquiries": {
+      "get": {
+        "description": "List submitted customer inquiries newest-first.",
+        "operationId": "list_crm_inquiries_api_v1_crm_inquiries_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContactInquiryResponse"
+                  },
+                  "title": "Response List Crm Inquiries Api V1 Crm Inquiries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Crm Inquiries",
+        "tags": [
+          "Corporate & CRM"
+        ]
+      }
+    },
+    "/api/v1/crm/inquiries/{inquiry_id}": {
+      "patch": {
+        "description": "Update triage status on a customer inquiry.",
+        "operationId": "update_crm_inquiry_status_api_v1_crm_inquiries__inquiry_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inquiry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inquiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InquiryStatusUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactInquiryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Crm Inquiry Status",
+        "tags": [
+          "Corporate & CRM"
+        ]
+      }
+    },
     "/api/v1/customers/me": {
       "get": {
         "description": "Get authenticated customer's profile.",
@@ -8694,6 +8908,48 @@
           }
         },
         "summary": "Get Public Vehicle",
+        "tags": [
+          "Public Catalogue"
+        ]
+      }
+    },
+    "/api/v1/public/inquiries": {
+      "post": {
+        "description": "Persist a public contact inquiry for dispatch/support follow-up.",
+        "operationId": "submit_public_inquiry_api_v1_public_inquiries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactInquiryCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactInquiryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Public Inquiry",
         "tags": [
           "Public Catalogue"
         ]

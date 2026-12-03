@@ -136,6 +136,19 @@ class FinanceCubit extends Cubit<FinanceState> {
     await loadBookingFinance(bookingId);
   }
 
+  Future<void> reconcilePayment(String paymentId, String bookingId, String status) async {
+    try {
+      await _api.raw.patch<void>(
+        '/finance/payments/$paymentId/reconcile',
+        data: {'reconciliation_status': status},
+      );
+      await loadDashboard();
+      await loadBookingFinance(bookingId);
+    } catch (e) {
+      emit(state.copyWith(error: ApiClient.mapDioError(e).message));
+    }
+  }
+
   Future<void> decideExpense(String expenseId, String decision, String notes) async {
     await _api.raw.post<void>(
       '/finance/expenses/$expenseId/decision',

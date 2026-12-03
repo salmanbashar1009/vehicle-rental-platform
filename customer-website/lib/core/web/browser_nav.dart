@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_router/jaspr_router.dart';
 
@@ -18,3 +20,7 @@ String? readSessionValue(String key) => platform.readSessionStorage(key);
 
 /// Writes or clears a string in browser sessionStorage (no-op on server/VM tests).
 void writeSessionValue(String key, String? value) => platform.writeSessionStorage(key, value);
+
+/// Triggers a browser file download from raw bytes (no-op on server/VM tests).
+void downloadBytesFile(String filename, Uint8List bytes, String mimeType) =>
+    platform.triggerBytesDownload(filename, bytes, mimeType);

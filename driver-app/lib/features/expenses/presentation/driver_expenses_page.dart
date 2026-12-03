@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:velofleet_driver/core/network/dio_client.dart';
 import 'package:velofleet_driver/features/assignments/presentation/assignments_bloc.dart';
+import 'package:velofleet_driver/features/expenses/presentation/submit_expense_dialog.dart';
 
 /// Driver trip expenses & approved driver allowance summary view (`DRV-401`).
 class DriverExpensesPage extends StatefulWidget {
@@ -55,82 +56,7 @@ class _DriverExpensesPageState extends State<DriverExpensesPage> {
       );
       return;
     }
-    String bookingId = assignments.first.bookingId;
-    String category = 'toll';
-    final amtCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
-
-    final submitted = await showDialog<bool>(
-      context: context,
-      builder: (_) => StatefulBuilder(
-        builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Submit Trip Expense'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: bookingId,
-                  decoration: const InputDecoration(labelText: 'Trip Booking'),
-                  items: [
-                    for (final a in assignments)
-                      DropdownMenuItem(value: a.bookingId, child: Text(a.bookingReference)),
-                  ],
-                  onChanged: (v) => setDlg(() => bookingId = v ?? bookingId),
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: category,
-                  decoration: const InputDecoration(labelText: 'Category'),
-                  items: const [
-                    DropdownMenuItem(value: 'toll', child: Text('Toll')),
-                    DropdownMenuItem(value: 'fuel', child: Text('Fuel')),
-                    DropdownMenuItem(value: 'parking', child: Text('Parking')),
-                    DropdownMenuItem(value: 'driver_allowance', child: Text('Driver Allowance')),
-                    DropdownMenuItem(value: 'other', child: Text('Other')),
-                  ],
-                  onChanged: (v) => setDlg(() => category = v ?? 'toll'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: amtCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Amount (minor units, e.g. 1200)'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: descCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Description / Receipt note'),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () async {
-                final minor = int.tryParse(amtCtrl.text.trim()) ?? 0;
-                if (minor <= 0 || descCtrl.text.trim().length < 3) return;
-                await context.read<DriverDioClient>().dio.post<void>(
-                  '/finance/expenses',
-                  data: {
-                    'booking_id': bookingId,
-                    'category': category,
-                    'amount_minor': minor,
-                    'currency': 'USD',
-                    'incurred_at': DateTime.now().toUtc().toIso8601String(),
-                    'description': descCtrl.text.trim(),
-                  },
-                );
-                if (ctx.mounted) Navigator.of(ctx).pop(true);
-              },
-              child: const Text('Submit'),
-            ),
-          ],
-        ),
-      ),
-    );
+    final submitted = await showSubmitExpenseDialog(context, assignments);
     if (submitted == true) await _load();
   }
 
